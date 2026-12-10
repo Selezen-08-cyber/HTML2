@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>📖 Викторина: Основы веб-конструирования</title>
+  <!-- Google Fonts для рукописных шрифтов -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Dancing+Script:wght@400;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome для иконок -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ---------- Глобальные стили и палитра ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --pastel-lavender: #e6e0f8;
+      --pastel-peach: #ffe6d5;
+      --pastel-mint: #d9f0e8;
+      --pastel-blue: #d4e6f1;
+      --pastel-pink: #fadadd;
+      --dark-text: #3a3a4a;
+      --soft-shadow: 0 15px 30px rgba(0, 0, 0, 0.08), 0 6px 12px rgba(0, 0, 0, 0.05);
+      --card-radius: 32px;
+      --font-hand: 'Caveat', 'Dancing Script', cursive;
+      --font-body: 'Quicksand', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 40px;
+      font-family: var(--font-body);
+      color: var(--dark-text);
+      /* Фон в стиле страницы книги */
+      background-color: #f9f3e9;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(230, 224, 248, 0.4) 0%, transparent 30%),
+        radial-gradient(circle at 90% 70%, rgba(255, 230, 213, 0.5) 0%, transparent 40%),
+        radial-gradient(circle at 30% 80%, rgba(217, 240, 232, 0.4) 0%, transparent 35%),
+        radial-gradient(circle at 70% 10%, rgba(212, 230, 241, 0.5) 0%, transparent 30%),
+        linear-gradient(145deg, #fcf9f2 0%, #f5efe6 100%);
+      background-blend-mode: overlay;
+      background-attachment: fixed;
+      position: relative;
+    }
+
+    /* Тонкие линии "страницы книги" */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, #d9d0c5 30%, #d9d0c5 70%, transparent);
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ---------- Обёртка викторины ---------- */
+    .quiz-wrapper {
+      width: 100%;
+      max-width: 750px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Прогресс и счётчик */
+    .progress-area {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(6px);
+      padding: 12px 26px;
+      border-radius: 60px;
+      box-shadow: var(--soft-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: 0.3px;
+      color: #4e4a63;
+    }
+
+    .progress-area i {
+      margin-right: 6px;
+      color: #8b7e9b;
+    }
+
+    /* Контейнер флеш-карточки */
+    .card-scene {
+      width: 100%;
+      height: 380px;
+      perspective: 1400px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.34, 1.3, 0.5, 1);
+      border-radius: var(--card-radius);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    /* Лицевая и обратная стороны */
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--card-radius);
+      padding: 30px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #ffffff;
+      border: 4px solid #fff;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+      transition: box-shadow 0.3s;
+    }
+
+    .card-face.front {
+      background: linear-gradient(145deg, #fdf7ff, #f0eaff);
+      border-color: #ded2f0;
+    }
+
+    .card-face.back {
+      background: linear-gradient(145deg, #eef7f4, #e2f0ea);
+      border-color: #b8d9cf;
+      transform: rotateY(180deg);
+    }
+
+    /* Иконка и текст вопроса/ответа */
+    .card-icon {
+      font-size: 2.8rem;
+      margin-bottom: 12px;
+      opacity: 0.8;
+    }
+
+    .card-face.front .card-icon {
+      color: #9b8bbd;
+    }
+
+    .card-face.back .card-icon {
+      color: #6fa89b;
+    }
+
+    .card-question, .card-answer {
+      font-family: var(--font-hand);
+      font-size: 2rem;
+      line-height: 1.35;
+      font-weight: 700;
+      padding: 8px;
+      color: #2f2b3a;
+      word-break: break-word;
+    }
+
+    .card-answer {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #1e3a33;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 16px 22px;
+      border-radius: 30px;
+      display: inline-block;
+      max-width: 100%;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+      border: 1px solid #cfe3db;
+    }
+
+    .card-answer i {
+      margin-right: 6px;
+      color: #5a9b8a;
+    }
+
+    /* Подсказка "нажми, чтобы перевернуть" */
+    .flip-hint {
+      margin-top: 18px;
+      font-size: 0.9rem;
+      color: #928aa2;
+      letter-spacing: 0.3px;
+      background: rgba(255, 255, 255, 0.5);
+      padding: 5px 16px;
+      border-radius: 30px;
+      backdrop-filter: blur(4px);
+    }
+
+    .flip-hint i {
+      margin-right: 5px;
+    }
+
+    /* Кнопки ответов */
+    .answer-buttons {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .answer-buttons.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    .btn {
+      border: none;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1.2rem;
+      padding: 15px 32px;
+      border-radius: 60px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+      transition: all 0.2s ease;
+      letter-spacing: 0.3px;
+      border: 2px solid transparent;
+      min-width: 150px;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-know {
+      background: #c8e6d9;
+      color: #1f4e40;
+      border-color: #a3cfc0;
+    }
+
+    .btn-know:hover {
+      background: #b2dfcf;
+      box-shadow: 0 10px 18px rgba(122, 184, 161, 0.25);
+    }
+
+    .btn-dontknow {
+      background: #f9d9d9;
+      color: #662f2f;
+      border-color: #eab7b7;
+    }
+
+    .btn-dontknow:hover {
+      background: #f5c7c7;
+      box-shadow: 0 10px 18px rgba(219, 128, 128, 0.2);
+    }
+
+    .btn-next {
+      background: #cfd9f0;
+      color: #2c3a5c;
+      border-color: #b6c3e0;
+      font-size: 1.3rem;
+      padding: 16px 44px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      margin: 0 auto;
+    }
+
+    .btn-next.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    .btn-next:hover {
+      background: #bcc9e8;
+    }
+
+    .btn-restart {
+      background: #f3d9b1;
+      color: #4a3e2a;
+      border-color: #e3c697;
+      font-size: 1.3rem;
+      padding: 16px 44px;
+      margin-top: 16px;
+    }
+
+    .btn-restart:hover {
+      background: #e8cba2;
+    }
+
+    /* ---------- Экран результатов ---------- */
+    .result-screen {
+      width: 100%;
+      max-width: 750px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 44px 30px;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      border-radius: var(--card-radius);
+      box-shadow: var(--soft-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      animation: fadeSlide 0.5s ease;
+    }
+
+    .result-screen h2 {
+      font-family: var(--font-hand);
+      font-size: 3rem;
+      color: #3b344d;
+      margin-bottom: 18px;
+      line-height: 1.2;
+    }
+
+    .result-score {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #485c7a;
+      margin: 12px 0 8px;
+      background: #e5eefa;
+      padding: 10px 30px;
+      border-radius: 60px;
+      display: inline-block;
+    }
+
+    .result-emoji {
+      font-size: 3.6rem;
+      margin: 8px 0;
+    }
+
+    .result-message {
+      font-size: 1.2rem;
+      color: #5e5670;
+      max-width: 420px;
+      margin: 10px auto 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Анимация появления */
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ---------- Звёздочки (фидбек) ---------- */
+    .star {
+      position: fixed;
+      font-size: 24px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: flyStar 1.5s ease-out forwards;
+      filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.5));
+    }
+
+    @keyframes flyStar {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(360deg);
+      }
+    }
+
+    /* Адаптивность */
+    @media (max-width: 600px) {
+      .card-scene {
+        height: 320px;
+      }
+      .card-question {
+        font-size: 1.6rem;
+      }
+      .card-answer {
+        font-size: 1.15rem;
+        padding: 12px 16px;
+      }
+      .btn {
+        font-size: 1rem;
+        padding: 13px 22px;
+        min-width: 120px;
+      }
+      .btn-next {
+        font-size: 1.1rem;
+        padding: 14px 30px;
+      }
+      .progress-area {
+        font-size: 0.95rem;
+        padding: 10px 18px;
+      }
+      .result-screen h2 {
+        font-size: 2.4rem;
+      }
+      .result-score {
+        font-size: 1.8rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .card-scene {
+        height: 280px;
+      }
+      .card-question {
+        font-size: 1.4rem;
+      }
+      .card-answer {
+        font-size: 1rem;
+      }
+      .btn {
+        font-size: 0.9rem;
+        padding: 11px 18px;
+        min-width: 100px;
+      }
+      .answer-buttons {
+        gap: 12px;
+      }
+    }
+
+    /* Дополнительный декор */
+    .deco-leaf {
+      position: fixed;
+      font-size: 70px;
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .deco-leaf.left { bottom: 10px; left: 10px; transform: rotate(15deg); }
+    .deco-leaf.right { top: 30px; right: 20px; transform: rotate(-20deg); }
+  </style>
+</head>
+<body>
+
+  <!-- Декоративные элементы -->
+  <div class="deco-leaf left">📚</div>
+  <div class="deco-leaf right">✨</div>
+
+  <!-- Основная обёртка викторины -->
+  <div class="quiz-wrapper" id="quizWrapper">
+    <!-- Прогресс -->
+    <div class="progress-area">
+      <span><i class="fas fa-layer-group"></i> Карточка <span id="currentCardNum">1</span> / <span id="totalCards">20</span></span>
+      <span><i class="fas fa-check-circle"></i> Знаю: <span id="knownCount">0</span></span>
+    </div>
+
+    <!-- Сцена с карточкой -->
+    <div class="card-scene" id="cardScene">
+      <div class="flashcard" id="flashcard">
+        <!-- Лицевая сторона (вопрос) -->
+        <div class="card-face front">
+          <div class="card-icon"><i class="fas fa-question-circle"></i></div>
+          <div class="card-question" id="questionText">Загрузка...</div>
+          <div class="flip-hint"><i class="fas fa-hand-pointer"></i> Нажми на карточку, чтобы увидеть ответ</div>
+        </div>
+        <!-- Обратная сторона (ответ) -->
+        <div class="card-face back">
+          <div class="card-icon"><i class="fas fa-lightbulb"></i></div>
+          <div class="card-answer" id="answerText">Ответ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Кнопки ответов -->
+    <div class="answer-buttons" id="answerButtons">
+      <button class="btn btn-dontknow" id="btnDontKnow"><i class="fas fa-times"></i> Не знал</button>
+      <button class="btn btn-know" id="btnKnow"><i class="fas fa-check"></i> Знаю</button>
+    </div>
+
+    <!-- Кнопка "Следующий вопрос" -->
+    <button class="btn btn-next" id="btnNext"><i class="fas fa-arrow-right"></i> Следующий вопрос</button>
+  </div>
+
+  <!-- Экран результатов (изначально скрыт) -->
+  <div class="result-screen hidden" id="resultScreen">
+    <div class="result-emoji">🎉</div>
+    <h2>Викторина завершена!</h2>
+    <div class="result-score" id="finalScore">Вы ответили правильно на 0 из 20 вопросов</div>
+    <div class="result-message" id="resultMessage">Отличная работа! Продолжай изучать веб-конструирование ✨</div>
+    <button class="btn btn-restart" id="btnRestart"><i class="fas fa-redo-alt"></i> Начать заново</button>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- Данные: 20 карточек ----------
+      const flashcardsData = [
+        {
+          question: "Из каких основных разделов состоит HTML-документ?",
+          answer: "<!DOCTYPE html>, <html>, <head>, <body>"
+        },
+        {
+          question: "С помощью какого тега можно добавить горизонтальную линию?",
+          answer: "<hr>"
+        },
+        {
+          question: "Какой тег создаёт абзац?",
+          answer: "<p>"
+        },
+        {
+          question: "Какой тег делает текст курсивным?",
+          answer: "<i> или <em>"
+        },
+        {
+          question: "Какой тег используется для заголовка самого высокого уровня?",
+          answer: "<h1>"
+        },
+        {
+          question: "Какой тег вставляет изображение?",
+          answer: "<img src=\"...\" alt=\"...\">"
+        },
+        {
+          question: "Как создать нумерованный список?",
+          answer: "<ol><li>...</li></ol>"
+        },
+        {
+          question: "Как создать маркированный список?",
+          answer: "<ul><li>...</li></ul>"
+        },
+        {
+          question: "Какой тег создаёт таблицу?",
+          answer: "<table>"
+        },
+        {
+          question: "Какой тег определяет строку в таблице?",
+          answer: "<tr>"
+        },
+        {
+          question: "Какой тег создаёт ячейку таблицы?",
+          answer: "<td>"
+        },
+        {
+          question: "Какой тег создаёт заголовочную ячейку таблицы?",
+          answer: "<th>"
+        },
+        {
+          question: "Какой тег создаёт гиперссылку?",
+          answer: "<a href=\"...\">...</a>"
+        },
+        {
+          question: "Что такое CSS?",
+          answer: "Каскадные таблицы стилей — язык описания внешнего вида документа"
+        },
+        {
+          question: "Какой атрибут задаёт адрес ссылки?",
+          answer: "href"
+        },
+        {
+          question: "Какой атрибут задаёт альтернативный текст для изображения?",
+          answer: "alt"
+        },
+        {
+          question: "Какой тег выделяет текст жирным начертанием?",
+          answer: "<b> или <strong>"
+        },
+        {
+          question: "Какой тег используется для авторского форматирования (цитаты)?",
+          answer: "<blockquote>"
+        },
+        {
+          question: "Какой тег задаёт заголовок второго уровня?",
+          answer: "<h2>"
+        },
+        {
+          question: "Как подключить внешний CSS-файл?",
+          answer: "<link rel=\"stylesheet\" href=\"style.css\">"
+        }
+      ];
+
+      // Перемешаем? Нет, оставим порядок для предсказуемости (можно перемешать, но не требуется)
+      // Для интереса можно перемешать, но оставим как есть — 20 вопросов.
+
+      // ---------- DOM элементы ----------
+      const flashcard = document.getElementById('flashcard');
+      const cardScene = document.getElementById('cardScene');
+      const questionText = document.getElementById('questionText');
+      const answerText = document.getElementById('answerText');
+      const answerButtons = document.getElementById('answerButtons');
+      const btnKnow = document.getElementById('btnKnow');
+      const btnDontKnow = document.getElementById('btnDontKnow');
+      const btnNext = document.getElementById('btnNext');
+      const btnRestart = document.getElementById('btnRestart');
+      const currentCardNumSpan = document.getElementById('currentCardNum');
+      const totalCardsSpan = document.getElementById('totalCards');
+      const knownCountSpan = document.getElementById('knownCount');
+      const quizWrapper = document.getElementById('quizWrapper');
+      const resultScreen = document.getElementById('resultScreen');
+      const finalScore = document.getElementById('finalScore');
+      const resultMessage = document.getElementById('resultMessage');
+
+      // ---------- Состояние ----------
+      let currentIndex = 0;               // от 0 до 19
+      let knownCount = 0;                 // количество "Знаю"
+      let totalCards = flashcardsData.length; // 20
+      let isFlipped = false;              // перевёрнута ли карточка
+      let answered = false;              // был ли дан ответ на текущий вопрос
+      let userAnswer = null;             // 'know' или 'dontknow'
+
+      // ---------- Инициализация ----------
+      function init() {
+        totalCardsSpan.textContent = totalCards;
+        currentIndex = 0;
+        knownCount = 0;
+        updateProgress();
+        loadCard(currentIndex);
+        // Сброс видимости кнопок
+        resetUIForNewCard();
+        // Показываем обёртку, скрываем результаты
+        quizWrapper.classList.remove('hidden');
+        resultScreen.classList.add('hidden');
+        // Сброс флипа
+        flashcard.classList.remove('flipped');
+        isFlipped = false;
+        answered = false;
+        userAnswer = null;
+        // Убедимся, что кнопки ответов скрыты (пока карточка не перевёрнута)
+        answerButtons.classList.remove('visible');
+        btnNext.classList.remove('visible');
+      }
+
+      // Обновить прогресс
+      function updateProgress() {
+        currentCardNumSpan.textContent = currentIndex + 1;
+        knownCountSpan.textContent = knownCount;
+      }
+
+      // Загрузить карточку по индексу
+      function loadCard(index) {
+        const card = flashcardsData[index];
+        questionText.textContent = card.question;
+        // Для ответа используем innerHTML, чтобы можно было вставлять теги как текст (экранируем?)
+        // Но в ответах есть угловые скобки — нужно экранировать, чтобы они отображались как текст.
+        // Используем textContent, но тогда теги не будут интерпретироваться — это то, что нужно.
+        answerText.textContent = card.answer;
+        // Сбрасываем флип
+        flashcard.classList.remove('flipped');
+        isFlipped = false;
+        answered = false;
+        userAnswer = null;
+        answerButtons.classList.remove('visible');
+        btnNext.classList.remove('visible');
+        // Убираем выделение кнопок
+        btnKnow.style.opacity = '1';
+        btnDontKnow.style.opacity = '1';
+        btnKnow.disabled = false;
+        btnDontKnow.disabled = false;
+        // Обновляем прогресс
+        updateProgress();
+      }
+
+      // Сброс UI для новой карточки (кнопки скрыты)
+      function resetUIForNewCard() {
+        answerButtons.classList.remove('visible');
+        btnNext.classList.remove('visible');
+        flashcard.classList.remove('flipped');
+        isFlipped = false;
+        answered = false;
+        userAnswer = null;
+      }
+
+      // Переворот карточки
+      function flipCard() {
+        if (!answered) {
+          flashcard.classList.toggle('flipped');
+          isFlipped = flashcard.classList.contains('flipped');
+          // Если карточка перевёрнута (показан ответ) — показываем кнопки "Знаю" / "Не знал"
+          if (isFlipped) {
+            answerButtons.classList.add('visible');
+            // Кнопка "Следующий" скрыта до ответа
+            btnNext.classList.remove('visible');
+          } else {
+            // Если перевернули обратно на вопрос — скрываем кнопки ответов
+            answerButtons.classList.remove('visible');
+          }
+        }
+      }
+
+      // Обработка ответа "Знаю" или "Не знал"
+      function handleAnswer(type) {
+        if (!isFlipped || answered) return; // нельзя ответить, если карточка не перевёрнута или уже ответили
+        answered = true;
+        userAnswer = type;
+
+        if (type === 'know') {
+          knownCount++;
+          knownCountSpan.textContent = knownCount;
+        }
+
+        // Блокируем кнопки ответов (визуально)
+        btnKnow.disabled = true;
+        btnDontKnow.disabled = true;
+        btnKnow.style.opacity = '0.5';
+        btnDontKnow.style.opacity = '0.5';
+
+        // Показываем кнопку "Следующий вопрос"
+        btnNext.classList.add('visible');
+        // Скрываем кнопки ответов? Оставим их видимыми, но неактивными — так лучше видно, что выбрано.
+        // Но можно скрыть, чтобы не мешали. Оставим видимыми, но приглушёнными.
+      }
+
+      // Переход к следующему вопросу
+      function nextCard() {
+        if (!answered) return; // защита
+
+        if (currentIndex < totalCards - 1) {
+          currentIndex++;
+          loadCard(currentIndex);
+        } else {
+          // Это была последняя карточка — показываем результаты
+          showResults();
+        }
+      }
+
+      // Показать экран результатов
+      function showResults() {
+        quizWrapper.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+
+        // Формируем сообщение: "Вы ответили правильно на X из 20 вопросов"
+        finalScore.textContent = `Вы ответили правильно на ${knownCount} из ${totalCards} вопросов`;
+
+        // Дополнительное сообщение в зависимости от результата
+        const percentage = (knownCount / totalCards) * 100;
+        if (percentage === 100) {
+          resultMessage.textContent = 'Великолепно! Ты настоящий мастер веб-конструирования! 🏆';
+        } else if (percentage >= 70) {
+          resultMessage.textContent = 'Отличный результат! Ещё немного практики — и будет идеально. 🌟';
+        } else if (percentage >= 40) {
+          resultMessage.textContent = 'Хорошее начало! Повтори основные теги и попробуй снова. 📘';
+        } else {
+          resultMessage.textContent = 'Не расстраивайся! Изучи карточки ещё раз и возвращайся. 💪';
+        }
+
+        // Запускаем разлетающиеся звёздочки
+        launchStars();
+      }
+
+      // Функция для создания звёздочек
+      function launchStars() {
+        const starCount = 40;
+        const emojis = ['⭐', '🌟', '✨', '💫', '⭐', '🌟', '✨', '💥', '🌠', '🎇'];
+        for (let i = 0; i < starCount; i++) {
+          setTimeout(() => {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            // Позиция старта — случайная точка на экране (но лучше из центра)
+            const startX = window.innerWidth / 2 + (Math.random() - 0.5) * 200;
+            const startY = window.innerHeight / 2 + (Math.random() - 0.5) * 200;
+            star.style.left = startX + 'px';
+            star.style.top = startY + 'px';
+            // Случайное направление
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 150 + Math.random() * 300;
+            const dx = Math.cos(angle) * distance;
+            const dy = Math.sin(angle) * distance;
+            star.style.setProperty('--dx', dx + 'px');
+            star.style.setProperty('--dy', dy + 'px');
+            star.style.fontSize = (18 + Math.random() * 24) + 'px';
+            document.body.appendChild(star);
+            // Удаляем через 1.6 секунды (анимация 1.5s)
+            setTimeout(() => {
+              star.remove();
+            }, 1600);
+          }, i * 40); // задержка между звёздами
+        }
+      }
+
+      // ---------- Обработчики событий ----------
+      // Клик по карточке (переворот)
+      cardScene.addEventListener('click', (e) => {
+        // Чтобы не срабатывало при клике на кнопки внутри cardScene? Кнопки вне cardScene, так что ок.
+        flipCard();
+      });
+
+      // Кнопка "Знаю"
+      btnKnow.addEventListener('click', (e) => {
+        e.stopPropagation(); // чтобы не переворачивать карточку
+        handleAnswer('know');
+      });
+
+      // Кнопка "Не знал"
+      btnDontKnow.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleAnswer('dontknow');
+      });
+
+      // Кнопка "Следующий вопрос"
+      btnNext.addEventListener('click', (e) => {
+        e.stopPropagation();
+        nextCard();
+      });
+
+      // Кнопка "Начать заново"
+      btnRestart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        init();
+        // Перезапуск: сброс счётчика и индекса
+        currentIndex = 0;
+        knownCount = 0;
+        loadCard(0);
+        updateProgress();
+        // Убедимся, что результаты скрыты
+        resultScreen.classList.add('hidden');
+        quizWrapper.classList.remove('hidden');
+        // Сброс флипа
+        flashcard.classList.remove('flipped');
+        isFlipped = false;
+        answered = false;
+        userAnswer = null;
+        answerButtons.classList.remove('visible');
+        btnNext.classList.remove('visible');
+        btnKnow.disabled = false;
+        btnDontKnow.disabled = false;
+        btnKnow.style.opacity = '1';
+        btnDontKnow.style.opacity = '1';
+      });
+
+      // Инициализация при загрузке
+      init();
+
+      // Небольшая защита: если пользователь кликает по кнопкам ответов после ответа — ничего не делаем
+      // уже реализовано через answered.
+
+      // Дополнительно: при клике на кнопки не переворачиваем карточку (stopPropagation)
+    })();
+  </script>
+</body>
+</html>
